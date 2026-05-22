@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Analysis Lec Review</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --accent: #2D6A4F;
+    --accent-light: #D8F3DC;
+    --accent-dark: #1B4332;
+    --danger: #C1121F;
+    --danger-light: #FFE0E0;
+    --text: #1A1A1A;
+    --text-muted: #6B6860;
+    --border: #DDD9D0;
+    --gold: #B7860D;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .hero {
+    background: var(--accent-dark);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.02) 40px,
+      rgba(255,255,255,0.02) 41px
+    );
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.75rem;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: #A8D8B9;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 0.5rem;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* Start screen */
+  #start-view {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .start-icon {
+    width: 72px; height: 72px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 32px;
+  }
+  .start-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .start-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 8px 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .stat-chip strong { color: var(--text); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 40px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* Progress */
+  .progress-section {
+    margin-bottom: 1.75rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem;
+    margin-bottom: 1.25rem;
+  }
+  .q-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+  }
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  /* Choices */
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 14.5px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .choice-letter {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #F0FFF4;
+  }
+  .choice-btn:hover:not(:disabled) .choice-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .choice-btn.correct { background: var(--accent-light); border-color: var(--accent); }
+  .choice-btn.correct .choice-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .choice-btn.wrong { background: var(--danger-light); border-color: var(--danger); }
+  .choice-btn.wrong .choice-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .choice-btn.reveal { background: var(--accent-light); border-color: var(--accent); }
+  .choice-btn.reveal .choice-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Feedback */
+  .feedback {
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 1rem;
+    display: none;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--accent-light); color: var(--accent-dark); }
+  .feedback.wrong { background: var(--danger-light); color: var(--danger); }
+
+  /* Nav row */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+  .score-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .score-pill strong { color: var(--accent-dark); }
+  .btn-next {
+    background: var(--accent-dark);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: var(--accent); }
+
+  /* Results */
+  #results-view { display: none; }
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .results-emoji { font-size: 52px; margin-bottom: 1rem; }
+  .results-score {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    color: var(--accent-dark);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .results-denom { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .results-pct {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-light);
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 99px;
+    margin-bottom: 1.25rem;
+  }
+  .results-remark {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .results-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); background: #F0FFF4; }
+
+  /* Score breakdown */
+  .breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .bk-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .bk-num { font-size: 2rem; font-weight: 600; margin-bottom: 4px; }
+  .bk-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .bk-correct .bk-num { color: var(--accent); }
+  .bk-wrong .bk-num { color: var(--danger); }
+
+  @media (max-width: 480px) {
+    .q-card { padding: 1.25rem; }
+    .q-text { font-size: 1.05rem; }
+    .choice-btn { font-size: 13.5px; padding: 12px 14px; }
+    .hero { padding: 2rem 1.25rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Lecture Reviewer</div>
+  <h1 class="hero-title">Food <em>Analysis</em><br>Lec Review</h1>
+  <p class="hero-sub">Lipids · Minerals · Ash Analysis · Proximate Composition</p>
+</div>
+
+<div class="container">
+  <!-- Start screen -->
+  <div id="start-view">
+    <div class="start-icon">🧪</div>
+    <h2 class="start-title">Ready to review?</h2>
+    <p class="start-desc">Test your knowledge on fat extraction methods, mineral analysis, ash determination, and lipid classification.</p>
+    <div class="stats-row">
+      <div class="stat-chip"><strong>35</strong> questions</div>
+      <div class="stat-chip"><strong>4</strong> choices each</div>
+      <div class="stat-chip">Shuffled every time</div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Start Review →</button>
+  </div>
+
+  <!-- Quiz view -->
+  <div id="quiz-view" style="display:none;">
+    <div class="progress-section">
+      <div class="progress-meta">
+        <span id="qcount">Question 1 of 35</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-badge" id="qbadge">Q1</div>
+      <div class="q-text" id="qtext"></div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="nav-row">
+      <div class="score-pill">Score: <strong id="scoredisp">0</strong></div>
+      <button class="btn-next" id="nextbtn">Next →</button>
+    </div>
+  </div>
+
+  <!-- Results view -->
+  <div id="results-view">
+    <div class="results-card">
+      <div class="results-emoji" id="res-emoji">🎉</div>
+      <div class="results-score" id="res-score">0</div>
+      <div class="results-denom" id="res-denom">out of 35</div>
+      <div class="results-pct" id="res-pct">0%</div>
+      <div class="results-remark" id="res-remark"></div>
+    </div>
+
+    <div class="breakdown">
+      <div class="bk-card bk-correct">
+        <div class="bk-num" id="bk-correct">0</div>
+        <div class="bk-label">Correct</div>
+      </div>
+      <div class="bk-card bk-wrong">
+        <div class="bk-num" id="bk-wrong">0</div>
+        <div class="bk-label">Incorrect</div>
+      </div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn-primary" onclick="startQuiz()">Retake all 35</button>
+      <button class="btn-outline" id="miss-btn" onclick="retakeMissed()" style="display:none;">Retake missed questions</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QS = [
+  {q:"Which is LEAST likely to correctly determine total fat in a product containing bound lipids?",choices:["Soxhlet extraction without hydrolysis","Acid hydrolysis followed by extraction","GC analysis after hydrolysis","Mojonnier method"],ans:0},
+  {q:"Which extraction method involves continuous washing of the sample by solvent from a boiling flask in Crude Fat Analysis?",choices:["Soxhlet method","Gerber method","Mojonnier method","Goldfish method"],ans:3},
+  {q:"Which preparatory step primarily increases extraction efficiency by exposing more surface area?",choices:["Heating","Grinding","Centrifugation","Filtration"],ans:1},
+  {q:"Which solvent is hydrophobic, less hygroscopic, cheaper, and safer than ethyl ether for Crude fat analysis?",choices:["Ethanol","Chloroform","Petroleum ether","Acetone"],ans:2},
+  {q:"A sample has: Moisture = 20% and Fat (wet basis) = 16%. What is the fat content on a dry basis?",choices:["18%","30%","24%","20%"],ans:3},
+  {q:"A 5 g sample contains 1.5 g fat, but only 1.2 g is extracted. What is the % fat reported?",choices:["24%","30%","36%","40%"],ans:0},
+  {q:"Which lipid extraction method does NOT require pre-drying and is suitable for both liquid and solid samples?",choices:["Soxhlet method","Goldfish method","Mojonnier method","Infrared method"],ans:2},
+  {q:"In the method for determining calcium content in foods, why is EDTA used for titration?",choices:["To neutralize the pH of the solution.","Forms stronger complexes with multivalent ions.","To increase the solubility of the food sample in water.","To create a colored complex that indicates the presence of calcium."],ans:1},
+  {q:"Which of the following is LEAST likely included in sample preparation for solvent extraction in Fat analysis?",choices:["Removal of water","Particle size reduction","Lipoprotein formation","Breaking lipid-protein bonds"],ans:2},
+  {q:"Which of the following statements correctly describes advantages and disadvantages of dry ashing in food analysis?",choices:["Dry ashing is time-efficient, inexpensive, and preserves all minerals, including volatile ones.","Dry ashing requires many reagents, is highly labor intensive, and prevents the analysis of specific minerals like Fe, Ca, Na & Mg","Dry ashing is safe, allows simultaneous analysis of many samples and may result in the loss of volatile minerals.","Dry ashing is a fast method that prevents any mineral loss and uses inexpensive equipment."],ans:2},
+  {q:"Which of the following best describes the difference between ash content and mineral content in food?",choices:["Ash content measures specific inorganic components like Ca, Na, K, and Cl, while mineral content measures the total amount of minerals.","Ash content measures the total amount of minerals in food, while mineral content measures specific inorganic components.","Ash content and mineral content both measure only the specific inorganic components present in food.","Ash content measures the organic components of food, while mineral content measures inorganic components."],ans:1},
+  {q:"Which method is MOST commonly used for determining total fat in nutrition labeling?",choices:["Soxhlet extraction","Gas chromatography","Infrared spectroscopy","Babcock method"],ans:0},
+  {q:"Which of the following fatty acids is completely miscible in water but insoluble in nonpolar solvents?",choices:["Long-chain fatty acids","Triglycerides","Short-chain fatty acids","Phospholipids"],ans:2},
+  {q:"How do ion-selective electrodes (ISE) determine the mineral content in foods?",choices:["Using an ion-selective glass electrode to measure concentration.","By detecting the pH level of the solution to measure concentration.","By measuring the conductivity of the solution and concentration.","By titrating the solution with a reagent"],ans:0},
+  {q:"Why are food samples sometimes dried or defatted before conducting ash analysis?",choices:["To increase the fat content and improve moisture retention.","To accelerate the mineralization process by adding moisture.","To enhance the flavor and texture of the sample.","To prevent spattering during ashing."],ans:3},
+  {q:"Which of the following statements about crucibles used in ash analysis is CORRECT?",choices:["Vycor brand crucibles are stable up to 500°C and are resistant to alkalis.","Quartz crucibles are resistant to alkalis at high temperatures but crack easily at low temperatures which makes it vulnerable to cracks.","Porcelain crucibles are inexpensive, can withstand up to 1200°C, but can crack with rapid temperature changes.","Platinum crucibles are inexpensive, highly inert, and commonly disposable"],ans:2},
+  {q:"Compute: Weight of empty flask = 50 g, Weight of flask + fat = 52 g, Weight of sample = 10 g. What is the % crude fat?",choices:["10%","20%","25%","40%"],ans:1},
+  {q:"A sample shows: Measured fat = 20% (actual = 18%), Measured moisture = 8% (actual = 10%). What is the MOST likely effect on calculated carbohydrate?",choices:["Overestimated","No effect","Underestimated","Cannot be determined"],ans:0},
+  {q:"If fat is underestimated by 5% in proximate analysis, what happens to carbohydrate (by difference)?",choices:["No change","Decreases by 5%","Increases by 5%","Random variation"],ans:2},
+  {q:"Lipids are commonly defined based on their ________ characteristics and variable ________ solubility.",choices:["chemical; gas","solubility; water","structural; thermal","ionic; aqueous"],ans:1},
+  {q:"Which method uses periodic immersion of the sample followed by siphoning?",choices:["Soxhlet method","Goldfish method","Babcock method","Gerber method"],ans:0},
+  {q:"Breaking lipid-protein and lipid-carbohydrate bonds during preparation is mainly achieved by:",choices:["Filtration","Acid hydrolysis","Freezing","Evaporation"],ans:1},
+  {q:"In ash analysis, why is it advisable to use an alternative low-temperature ashing method when determining the concentration of certain substances?",choices:["High temperatures can cause the decomposition or volatilization of sensitive minerals, results in inaccuracy","Low temperatures accelerate the oxidation of organic matter, making the analysis faster.","Lower temperatures help enhance the crystallization of minerals, improving measurement precision.","High-temperature ashing is generally preferred because it reduces the risk of mineral loss during analysis."],ans:0},
+  {q:"Which method is specifically required when lipids are bound to proteins and carbohydrates?",choices:["Solvent extraction","Distillation","Filtration","Acid hydrolysis"],ans:3},
+  {q:"Which lipid class is MOST characterized by being highly hydrophobic?",choices:["Monoacylglycerols","Short-chain fatty acids","Triacylglycerols","Phospholipids"],ans:2},
+  {q:"Which statement best explains why lipid extraction methods vary?",choices:["Lipids are uniform in polarity","Lipids react differently with water","No single solvent extracts all lipid types","Lipids are only soluble in organic solvents"],ans:2},
+  {q:"Two methods give results: Soxhlet = 18% fat, GC = 16% fat. Which is the MOST likely explanation?",choices:["GC overestimates fat","GC ignores fatty acids","Soxhlet extracts non-lipid materials","Soxhlet destroys lipids"],ans:2},
+  {q:"A sample originally contains 10 g fat and 40 g water. After drying, what happens to % fat?",choices:["Decreases","Increases","Remains constant","Becomes zero"],ans:1},
+  {q:"Which of the following is NOT one of the three main analytical procedures used to determine the ash content of foods?",choices:["Dry ashing","Wet ashing","Low temperature plasma dry ashing","High-pressure liquid chromatography"],ans:3},
+  {q:"A food sample (wet basis): Moisture=15%, Protein=20%, Fat=10%, Ash=5%. Moisture is overestimated by 3%, fat measured accurately. What is the MOST likely calculated carbohydrate content?",choices:["47%","50%","52%","55%"],ans:1},
+  {q:"Moisture=10%, Protein=20%, Fat=15%, Ash=5%. If carbohydrate=50%, what is the fiber content?",choices:["0%","5%","10%","15%"],ans:0},
+  {q:"What is a major advantage of low-temperature plasma ashing compared to other ashing methods?",choices:["Faster analysis time for large sample batches","Increased loss of trace elements through volatilization leads underestimation","Lower cost of equipment and operation","Lower temperatures (<150°C) reduce loss of volatile minerals."],ans:3},
+  {q:"How does atomic emission spectroscopy (AES) differ from atomic absorption spectroscopy (AAS)?",choices:["AES measures the absorption of radiation, while AAS measures the emission.","AES uses a sample that is heated to a higher temperature to excite atoms.","AES requires a lower temperature for atom excitation compared to AAS.","AES detects ionized atoms, while AAS only detects non-ionized atoms."],ans:1},
+  {q:"Lipids that contain fatty acids combined with alcohol and additional functional groups are best classified as:",choices:["Simple lipids","Derived lipids","Compound lipids","Neutral fats"],ans:2},
+  {q:"How can high mineral content affect microbiological stability in foods?",choices:["It accelerates the growth of certain microorganisms.","It retards the growth of certain microorganisms.","It has no effect on microorganism growth.","It completely eliminates all microorganisms"],ans:1}
+];
+
+const LETTERS = ['A','B','C','D'];
+let questions = [], current = 0, score = 0, answered = false, missedOrigIdx = [];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr; }
+
+function startQuiz(qs){
+  questions = shuffle([...(qs||ALL_QS)]);
+  current=0; score=0; missedOrigIdx=[];
+  document.getElementById('start-view').style.display='none';
+  document.getElementById('results-view').style.display='none';
+  document.getElementById('quiz-view').style.display='block';
+  renderQ();
+}
+
+function retakeMissed(){
+  if(!missedOrigIdx.length) return;
+  startQuiz(missedOrigIdx.map(i=>ALL_QS[i]));
+}
+
+function renderQ(){
+  const q=questions[current], total=questions.length;
+  const pct=Math.round((current/total)*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('qcount').textContent='Question '+(current+1)+' of '+total;
+  document.getElementById('qbadge').textContent='Q'+(current+1);
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('scoredisp').textContent=score+' / '+total;
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('nextbtn').style.display='none';
+  answered=false;
+
+  const correctText=q.choices[q.ans];
+  const shuffled=shuffle([...q.choices]);
+  const newCorrectIdx=shuffled.indexOf(correctText);
+
+  const container=document.getElementById('choices');
+  container.innerHTML='';
+  shuffled.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.innerHTML=`<span class="choice-letter">${LETTERS[i]}</span><span>${c}</span>`;
+    btn.onclick=()=>handleAnswer(btn,i===newCorrectIdx,container,shuffled,newCorrectIdx,q);
+    container.appendChild(btn);
+  });
+}
+
+function handleAnswer(btn,isCorrect,container,shuffled,correctIdx,q){
+  if(answered) return;
+  answered=true;
+  const btns=container.querySelectorAll('.choice-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[correctIdx].classList.add('reveal');
+  const fb=document.getElementById('feedback');
+  if(isCorrect){
+    btn.classList.add('correct');
+    score++;
+    fb.className='feedback show correct';
+    fb.textContent='✓ Correct!';
+  } else {
+    btn.classList.add('wrong');
+    fb.className='feedback show wrong';
+    fb.textContent='✗ Incorrect. Correct answer: '+shuffled[correctIdx];
+    const origIdx=ALL_QS.findIndex(item=>item.q===q.q);
+    if(origIdx>-1&&!missedOrigIdx.includes(origIdx)) missedOrigIdx.push(origIdx);
+  }
+  document.getElementById('scoredisp').textContent=score+' / '+questions.length;
+  const nb=document.getElementById('nextbtn');
+  nb.style.display='block';
+  nb.textContent=current===questions.length-1?'See Results →':'Next →';
+  nb.onclick=()=>{ current++; current<questions.length?renderQ():showResults(); };
+}
+
+function showResults(){
+  document.getElementById('quiz-view').style.display='none';
+  document.getElementById('results-view').style.display='block';
+  const total=questions.length, pct=Math.round((score/total)*100);
+  document.getElementById('res-score').textContent=score;
+  document.getElementById('res-denom').textContent='out of '+total;
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-remark').textContent=getRemark(pct);
+  document.getElementById('res-emoji').textContent=getEmoji(pct);
+  document.getElementById('bk-correct').textContent=score;
+  document.getElementById('bk-wrong').textContent=total-score;
+  const mb=document.getElementById('miss-btn');
+  mb.style.display=missedOrigIdx.length?'block':'none';
+  mb.textContent='Retake '+missedOrigIdx.length+' missed question'+(missedOrigIdx.length!==1?'s':'');
+}
+
+function getRemark(p){
+  if(p>=90) return 'Outstanding performance! You really know your stuff.';
+  if(p>=80) return 'Great job! Just a few more topics to polish.';
+  if(p>=70) return 'Good effort! Review the topics you missed.';
+  if(p>=60) return 'Passing, but keep reviewing the material.';
+  return 'Needs more review — use the retake option for missed questions.';
+}
+function getEmoji(p){
+  if(p>=90) return '🏅'; if(p>=80) return '🎉'; if(p>=70) return '📘'; if(p>=60) return '⚠️'; return '📖';
+}
+</script>
+</body>
+</html>
